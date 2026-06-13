@@ -4,6 +4,7 @@ import { env } from "@/config/env";
 import { createResponse } from "@/common/response";
 import { responseEnvelope } from "@/common/response";
 import { t } from "elysia";
+import { languagePlugin } from "@/common/language";
 import { authGuard, rbacGuard } from "@/modules/auth/auth.guard";
 import {
   userResponse,
@@ -24,6 +25,7 @@ import {
  * Some routes require specific roles (RBAC).
  */
 export const userController = new Elysia({ prefix: "/users" })
+  .use(languagePlugin)
   .use(
     jwt({
       name: "jwt",
@@ -39,7 +41,7 @@ export const userController = new Elysia({ prefix: "/users" })
   .use(rbacGuard(["admin"]))
   .get(
     "/",
-    async ({ query }) => {
+    async ({ query, translate }) => {
       const result = await getUsers({
         page: query.page ?? 1,
         limit: query.limit ?? 10,
@@ -47,7 +49,7 @@ export const userController = new Elysia({ prefix: "/users" })
       });
 
       return {
-        message: "Users retrieved successfully",
+        message: translate("MSG_USER_FOUND"),
         data: result.data,
         meta: result.meta,
       };
@@ -65,11 +67,11 @@ export const userController = new Elysia({ prefix: "/users" })
   .use(rbacGuard(["admin", "user"]))
   .get(
     "/:id",
-    async ({ params, user }) => {
+    async ({ params, user, translate }) => {
       // Non-admin users can only view their own profile
       if (user.role !== "admin" && user.sub !== params.id) {
         const err = new Error(
-          "You do not have permission to perform this action"
+          translate("MSG_FORBIDDEN_DESC")
         ) as Error & { status: number };
         err.status = 403;
         throw err;
@@ -78,12 +80,12 @@ export const userController = new Elysia({ prefix: "/users" })
       const userData = await getUserById(params.id);
 
       if (!userData) {
-        const err = new Error("User not found") as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
         err.status = 404;
         throw err;
       }
 
-      return createResponse("User retrieved successfully", userData);
+      return createResponse(translate("MSG_USER_FOUND"), userData);
     },
     {
       response: { 200: userResponse },
@@ -96,10 +98,10 @@ export const userController = new Elysia({ prefix: "/users" })
    */
   .patch(
     "/:id",
-    async ({ params, body, user }) => {
+    async ({ params, body, user, translate }) => {
       if (user.role !== "admin" && user.sub !== params.id) {
         const err = new Error(
-          "You do not have permission to perform this action"
+          translate("MSG_FORBIDDEN_DESC")
         ) as Error & { status: number };
         err.status = 403;
         throw err;
@@ -109,7 +111,7 @@ export const userController = new Elysia({ prefix: "/users" })
       if (user.role !== "admin") {
         if (body.isActive !== undefined || body.roleId !== undefined) {
           const err = new Error(
-            "You do not have permission to change role or status"
+            translate("MSG_FORBIDDEN_DESC")
           ) as Error & { status: number };
           err.status = 403;
           throw err;
@@ -119,12 +121,12 @@ export const userController = new Elysia({ prefix: "/users" })
       const updated = await updateUser(params.id, body);
 
       if (!updated) {
-        const err = new Error("User not found") as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
         err.status = 404;
         throw err;
       }
 
-      return createResponse("User updated successfully", updated);
+      return createResponse(translate("MSG_USER_UPDATED"), updated);
     },
     {
       body: updateUserBody,
@@ -139,16 +141,16 @@ export const userController = new Elysia({ prefix: "/users" })
   .use(rbacGuard(["admin"]))
   .delete(
     "/:id",
-    async ({ params }) => {
+    async ({ params, translate }) => {
       const result = await deactivateUser(params.id);
 
       if (!result) {
-        const err = new Error("User not found") as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
         err.status = 404;
         throw err;
       }
 
-      return createResponse("User deactivated successfully", null);
+      return createResponse(translate("MSG_USER_DEACTIVATED"), null);
     },
     {
       response: {

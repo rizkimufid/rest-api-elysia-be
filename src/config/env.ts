@@ -11,6 +11,7 @@ const envSchema = t.Object({
   JWT_EXPIRES_IN: t.String({ default: "15m" }),
   JWT_REFRESH_SECRET: t.String({ minLength: 1 }),
   JWT_REFRESH_EXPIRES_IN: t.String({ default: "7d" }),
+  ACCEPT_LANGUAGE: t.String({ default: "en, id" })
 });
 
 export type Env = typeof envSchema.static;
@@ -48,6 +49,7 @@ function loadEnv(): Env {
     JWT_EXPIRES_IN: Bun.env.JWT_EXPIRES_IN ?? "15m",
     JWT_REFRESH_SECRET: Bun.env.JWT_REFRESH_SECRET!,
     JWT_REFRESH_EXPIRES_IN: Bun.env.JWT_REFRESH_EXPIRES_IN ?? "7d",
+    ACCEPT_LANGUAGE: Bun.env.ACCEPT_LANGUAGE ?? "en, id"
   };
 }
 
