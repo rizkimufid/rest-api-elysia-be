@@ -1,7 +1,11 @@
-import { Elysia } from "elysia";
+import { app } from "./app";
+import { env } from "./config/env";
 
-const app = new Elysia().get("/", () => "Hello Elysia").listen(3000);
+app.listen(env.PORT);
 
 console.log(
-  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
+  `🦊 Server is running at http://localhost:${env.PORT}`
+);
+console.log(
+  `📄 OpenAPI docs available at http://localhost:${env.PORT}/openapi`
 );
