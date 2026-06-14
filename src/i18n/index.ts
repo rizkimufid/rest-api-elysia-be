@@ -1,8 +1,5 @@
 import { en } from "./english";
 import { id } from "./indonesia";
-import { env } from "@/config/env";
-
-const translationsTypes = env.ACCEPT_LANGUAGE
 
 export const translations = {
   en,
