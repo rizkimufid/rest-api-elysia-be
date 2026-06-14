@@ -20,25 +20,14 @@ import {
 import { authGuard } from "./auth.guard";
 
 const accessTokenExpiry = parseExpiryToSeconds(env.JWT_EXPIRES_IN);
-const refreshTokenExpiry = parseExpiryToSeconds(env.JWT_REFRESH_EXPIRES_IN);
+
+import { jwtService } from "./jwt.service";
 
 /**
  * Auth module controller.
  * Registers all auth-related routes under the /auth prefix.
  */
 export const authController = new Elysia({ prefix: "/auth" })
-  .use(
-    jwt({
-      name: "jwt",
-      secret: env.JWT_SECRET,
-    })
-  )
-  .use(
-    jwt({
-      name: "jwtRefresh",
-      secret: env.JWT_REFRESH_SECRET,
-    })
-  )
   /**
    * POST /auth/register
    * Register a new user account.
@@ -69,7 +58,7 @@ export const authController = new Elysia({ prefix: "/auth" })
     {
       body: registerBody,
       response: { 200: messageResponse },
-    }
+    },
   )
   /**
    * POST /auth/login
@@ -77,7 +66,7 @@ export const authController = new Elysia({ prefix: "/auth" })
    */
   .post(
     "/login",
-    async ({ body, jwt, jwtRefresh }) => {
+    async ({ body }) => {
       const user = await findUserByEmail(body.email);
 
       if (!user) {
@@ -94,7 +83,7 @@ export const authController = new Elysia({ prefix: "/auth" })
 
       const validPassword = await verifyPassword(
         body.password,
-        user.passwordHash
+        user.passwordHash,
       );
 
       if (!validPassword) {
@@ -103,8 +92,8 @@ export const authController = new Elysia({ prefix: "/auth" })
 
       const payload = buildJwtPayload(user);
 
-      const accessToken = await jwt.sign(payload);
-      const refreshToken = await jwtRefresh.sign(payload);
+      const accessToken = await jwtService.signAccess(payload);
+      const refreshToken = await jwtService.signRefresh(payload);
 
       return createResponse("Login successful", {
         access_token: accessToken,
@@ -116,7 +105,7 @@ export const authController = new Elysia({ prefix: "/auth" })
     {
       body: loginBody,
       response: { 200: tokenResponse },
-    }
+    },
   )
   /**
    * POST /auth/refresh
@@ -124,8 +113,8 @@ export const authController = new Elysia({ prefix: "/auth" })
    */
   .post(
     "/refresh",
-    async ({ body, jwt, jwtRefresh }) => {
-      const payload = await jwtRefresh.verify(body.refresh_token);
+    async ({ body }) => {
+      const payload = await jwtService.verifyRefresh(body.refresh_token);
 
       if (!payload) {
         throw new Error("Invalid or expired refresh token");
@@ -137,8 +126,8 @@ export const authController = new Elysia({ prefix: "/auth" })
         role: payload.role as string,
       };
 
-      const newAccessToken = await jwt.sign(newPayload);
-      const newRefreshToken = await jwtRefresh.sign(newPayload);
+      const newAccessToken = await jwtService.signAccess(newPayload);
+      const newRefreshToken = await jwtService.signRefresh(newPayload);
 
       return createResponse("Token refreshed successfully", {
         access_token: newAccessToken,
@@ -150,7 +139,7 @@ export const authController = new Elysia({ prefix: "/auth" })
     {
       body: refreshBody,
       response: { 200: tokenResponse },
-    }
+    },
   )
   /**
    * GET /auth/me

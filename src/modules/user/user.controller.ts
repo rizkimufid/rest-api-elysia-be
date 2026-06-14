@@ -30,7 +30,7 @@ export const userController = new Elysia({ prefix: "/users" })
     jwt({
       name: "jwt",
       secret: env.JWT_SECRET,
-    })
+    }),
   )
   .use(authGuard())
 
@@ -57,7 +57,7 @@ export const userController = new Elysia({ prefix: "/users" })
     {
       query: userListQuery,
       response: { 200: userListResponse },
-    }
+    },
   )
 
   /**
@@ -70,9 +70,9 @@ export const userController = new Elysia({ prefix: "/users" })
     async ({ params, user, translate }) => {
       // Non-admin users can only view their own profile
       if (user.role !== "admin" && user.sub !== params.id) {
-        const err = new Error(
-          translate("MSG_FORBIDDEN_DESC")
-        ) as Error & { status: number };
+        const err = new Error(translate("MSG_FORBIDDEN_DESC")) as Error & {
+          status: number;
+        };
         err.status = 403;
         throw err;
       }
@@ -80,7 +80,9 @@ export const userController = new Elysia({ prefix: "/users" })
       const userData = await getUserById(params.id);
 
       if (!userData) {
-        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & {
+          status: number;
+        };
         err.status = 404;
         throw err;
       }
@@ -89,7 +91,7 @@ export const userController = new Elysia({ prefix: "/users" })
     },
     {
       response: { 200: userResponse },
-    }
+    },
   )
 
   /**
@@ -100,9 +102,9 @@ export const userController = new Elysia({ prefix: "/users" })
     "/:id",
     async ({ params, body, user, translate }) => {
       if (user.role !== "admin" && user.sub !== params.id) {
-        const err = new Error(
-          translate("MSG_FORBIDDEN_DESC")
-        ) as Error & { status: number };
+        const err = new Error(translate("MSG_FORBIDDEN_DESC")) as Error & {
+          status: number;
+        };
         err.status = 403;
         throw err;
       }
@@ -110,9 +112,9 @@ export const userController = new Elysia({ prefix: "/users" })
       // Non-admin cannot change role or active status
       if (user.role !== "admin") {
         if (body.isActive !== undefined || body.roleId !== undefined) {
-          const err = new Error(
-            translate("MSG_FORBIDDEN_DESC")
-          ) as Error & { status: number };
+          const err = new Error(translate("MSG_FORBIDDEN_DESC")) as Error & {
+            status: number;
+          };
           err.status = 403;
           throw err;
         }
@@ -121,7 +123,9 @@ export const userController = new Elysia({ prefix: "/users" })
       const updated = await updateUser(params.id, body);
 
       if (!updated) {
-        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & {
+          status: number;
+        };
         err.status = 404;
         throw err;
       }
@@ -131,7 +135,7 @@ export const userController = new Elysia({ prefix: "/users" })
     {
       body: updateUserBody,
       response: { 200: userResponse },
-    }
+    },
   )
 
   /**
@@ -145,7 +149,9 @@ export const userController = new Elysia({ prefix: "/users" })
       const result = await deactivateUser(params.id);
 
       if (!result) {
-        const err = new Error(translate("MSG_NOT_FOUND")) as Error & { status: number };
+        const err = new Error(translate("MSG_NOT_FOUND")) as Error & {
+          status: number;
+        };
         err.status = 404;
         throw err;
       }
@@ -156,5 +162,5 @@ export const userController = new Elysia({ prefix: "/users" })
       response: {
         200: responseEnvelope(t.Null()),
       },
-    }
+    },
   );

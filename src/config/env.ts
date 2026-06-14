@@ -24,8 +24,8 @@ function parseNumeric(value: string | undefined, fallback: number): number {
 
 function loadEnv(): Env {
   const required: Record<string, string | undefined> = {
-    JWT_SECRET: Bun.env.JWT_SECRET,
-    JWT_REFRESH_SECRET: Bun.env.JWT_REFRESH_SECRET,
+    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
   };
 
   const missing = Object.entries(required)
@@ -39,17 +39,17 @@ function loadEnv(): Env {
   }
 
   return {
-    PORT: parseNumeric(Bun.env.PORT, 3000),
-    DB_HOST: Bun.env.DB_HOST ?? "localhost",
-    DB_PORT: parseNumeric(Bun.env.DB_PORT, 5432),
-    DB_NAME: Bun.env.DB_NAME ?? "learn_backend",
-    DB_USER: Bun.env.DB_USER ?? "postgres",
-    DB_PASSWORD: Bun.env.DB_PASSWORD ?? "postgres",
-    JWT_SECRET: Bun.env.JWT_SECRET!,
-    JWT_EXPIRES_IN: Bun.env.JWT_EXPIRES_IN ?? "15m",
-    JWT_REFRESH_SECRET: Bun.env.JWT_REFRESH_SECRET!,
-    JWT_REFRESH_EXPIRES_IN: Bun.env.JWT_REFRESH_EXPIRES_IN ?? "7d",
-    ACCEPT_LANGUAGE: Bun.env.ACCEPT_LANGUAGE ?? "en, id"
+    PORT: parseNumeric(process.env.PORT, 3000),
+    DB_HOST: process.env.DB_HOST ?? "localhost",
+    DB_PORT: parseNumeric(process.env.DB_PORT, 5432),
+    DB_NAME: process.env.DB_NAME ?? "learn_backend",
+    DB_USER: process.env.DB_USER ?? "postgres",
+    DB_PASSWORD: process.env.DB_PASSWORD ?? "postgres",
+    JWT_SECRET: process.env.JWT_SECRET!,
+    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN ?? "15m",
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET!,
+    JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN ?? "7d",
+    ACCEPT_LANGUAGE: process.env.ACCEPT_LANGUAGE ?? "en, id"
   };
 }
 

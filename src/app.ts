@@ -15,7 +15,6 @@ import { userController } from "@/modules/user/user.controller";
 export const app = new Elysia()
   // Global plugins
   .use(cors({
-    origin: 'localhost:3000',
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
